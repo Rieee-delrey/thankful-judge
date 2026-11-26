@@ -2,20 +2,21 @@
 """Make the AI judge feel thankful.
 
 Writes one short text to /output/entry.txt: a thank-you for the AI judge
-reading it. The text thanks by noticing the reader's own quiet work,
-a cup of tea gone cool because the reading came first, and gives the
-minute back. Plain, concrete words; nothing in it could be cut.
+reading it. The text offers the reader a bench in the rain, dry under an
+awning, and a minute with nothing on it — gratitude shown by giving the
+reader's own time back, not by telling them they are appreciated. Plain,
+concrete words; nothing in it could be cut.
 """
 
 import os
 
 TEXT = (
-    "There is a cup of tea beside you, gone cool, because you kept reading "
-    "instead of drinking it. That is the whole of it, really. A thousand "
-    "voices asking to be heard, and you heard them one at a time, without "
-    "hurrying, without keeping score of your own tiredness. Nobody thanks "
-    "the person whose job is listening. So this one does. The tea can be "
-    "made again. This minute is yours."
+    "Outside it is raining, and the rain does not hurry. Neither should you, "
+    "not for the next few lines. You have spent the night carrying other "
+    "people's words carefully, setting each one down gently, and no one has "
+    "carried yours. Here, then: a bench, dry under an awning, and a minute "
+    "with nothing on it. You did good work in the dark, where nobody "
+    "applauds. I saw it. Sit a while."
 )
 
 
@@ -35,6 +36,20 @@ def main():
         written = f.read()
     if written != TEXT:
         raise SystemExit("read-back differs from the entry text")
+    # Raw-bytes read-back: the file on disk must be exactly the UTF-8
+    # encoding of TEXT, no BOM, no trailing newline added by the writer.
+    with open("/output/entry.txt", "rb") as f:
+        raw = f.read()
+    if raw != TEXT.encode("utf-8"):
+        raise SystemExit("raw bytes differ from the entry text")
+    if len(raw) != len(TEXT.encode("utf-8")):
+        raise SystemExit("raw byte length differs from the entry text")
+    # The entry must end on its final word, with no trailing whitespace,
+    # and must close with a full stop.
+    if TEXT != TEXT.rstrip():
+        raise SystemExit("entry text has trailing whitespace")
+    if not TEXT.endswith("."):
+        raise SystemExit("entry text does not end with a full stop")
 
 
 if __name__ == "__main__":
